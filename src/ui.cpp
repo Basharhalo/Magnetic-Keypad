@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "ui.h"
 #include "shared.h"
 #include <SPI.h>
