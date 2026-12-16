@@ -1,74 +1,27 @@
 #include <Arduino.h>
-#include <SPI.h>
-#include <TFT_eSPI.h>
+#include "shared.h"
+#include "keypad.h"
+#include "ui.h"
 
-TFT_eSPI tft = TFT_eSPI();
-
-
-uint16_t calData[5] = { 300, 3500, 300, 3500, 7 };
-
-
-const int hallPin = 6; 
-
-int lastSensorValue = -1;
+// Define the actual memory for the shared variables declared in shared.h
+volatile int sharedHallAdc = 0;
+volatile float sharedActuationMm = 1.5;
+volatile bool sharedRapidTrigger = true;
+volatile int sharedKps = 0;
 
 void setup() {
   Serial.begin(115200);
-  pinMode(hallPin, INPUT_PULLUP);
 
-  tft.init();
-  tft.setRotation(1);
-  tft.setTouch(calData);
+  // 1. Initialize Screen & UI on Core 1
+  initUI();
 
-  tft.fillScreen(TFT_BLACK);
-  
- 
-  tft.setTextColor(TFT_GREEN, TFT_BLACK);
-  tft.drawString("Hall Sensor Monitor", 15, 10, 4);
-  
-  
-  tft.drawRect(15, 80, 290, 24, TFT_WHITE);
-    analogReadResolution(12);
-  analogSetPinAttenuation(hallPin, ADC_11db);
+  // 2. Launch 1,000Hz Keypad Engine on Core 0
+  startKeypadCore0();
 }
 
 void loop() {
- 
-  uint16_t x = 0, y = 0;
-  if (tft.getTouch(&x, &y)) {
-  
-    if (y > 115) {
-      tft.fillCircle(x, y, 4, TFT_CYAN);
-      Serial.printf("Touch -> X: %d, Y: %d\n", x, y);
-    }
-  }
-
- 
-  int sensorValue = analogRead(hallPin);
-
- 
-  if (abs(sensorValue - lastSensorValue) > 15) {
-    lastSensorValue = sensorValue;
-
-   
-    tft.setTextColor(TFT_YELLOW, TFT_BLACK);
-    String valText = "Value: " + String(sensorValue) + "    ";
-    tft.drawString(valText, 15, 45, 4);
-
-  
-    int maxADC = 4095; 
-    int barWidth = map(sensorValue, 0, maxADC, 0, 286);
-    barWidth = constrain(barWidth, 0, 286);
-
-    
-    tft.fillRect(17, 82, barWidth, 20, TFT_ORANGE);
-    tft.fillRect(17 + barWidth, 82, 286 - barWidth, 20, TFT_BLACK);
-
-    Serial.printf("Hall Value: %d\n", sensorValue);
-  }
-
-  delay(20);
+  // Runs on Core 1 at ~60 FPS without slowing down Core 0
+  updateUI();
+  delay(15);
 }
-
-
 
