@@ -1,9 +1,6 @@
 #include "keypad.h"
 #include "shared.h"
 
-// =========================================================================
-// PLACEHOLDERS FOR YOUR FUTURE LOGIC (Runs on Core 0 at 1,000 Hz)
-// =========================================================================
 
 void handleRapidTriggerAndActuation(int adcValue) {
   // TODO: Compare adcValue against sharedActuationMm & sharedRapidTrigger
@@ -15,35 +12,33 @@ int updateKpsCounter(bool keyJustPressed) {
   return sharedKps; 
 }
 
-// =========================================================================
-// CORE 0 FREE-RTOS TASK LOOP
-// =========================================================================
+
 void keypadTask(void *pvParameters) {
   pinMode(HALL_PIN, INPUT_PULLUP);
   analogReadResolution(12);
   analogSetPinAttenuation(HALL_PIN, ADC_11db);
 
   for (;;) {
-    // 1. Read Hall sensor at 1,000 Hz
+    // Read Hall sensor
     int adc = analogRead(HALL_PIN);
     sharedHallAdc = adc;
 
-    // 2. Run your keypad logic
+    // Run keypad logic
     handleRapidTriggerAndActuation(adc);
 
-    // 3. Yield 1ms so FreeRTOS watchdog stays happy (1,000 Hz polling)
+    // Yield 1ms so FreeRTOS watchdog stays happy (1,000 Hz polling)
     vTaskDelay(pdMS_TO_TICKS(1));
   }
 }
 
 void startKeypadCore0() {
   xTaskCreatePinnedToCore(
-    keypadTask,   // Function to run
-    "KeypadTask", // Task name
-    4096,         // Stack size
-    NULL,         // Parameters
-    2,            // High priority
-    NULL,         // Task handle
-    0             // Run strictly on Core 0
+    keypadTask,   
+    "KeypadTask", 
+    4096,         
+    NULL,         
+    2,            
+    NULL,         
+    0             
   );
 }

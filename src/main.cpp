@@ -12,15 +12,15 @@ volatile int sharedKps = 0;
 void setup() {
   Serial.begin(115200);
 
-  // 1. Initialize Screen & UI on Core 1
+  // nitialize Screen & UI on Core 1
   initUI();
 
-  // 2. Launch 1,000Hz Keypad Engine on Core 0
+  // Launch Keypad on Core 0
   startKeypadCore0();
 }
 
 void loop() {
-  // Runs on Core 1 at ~60 FPS without slowing down Core 0
+  // Runs on Core 1 at 60 FPS
   updateUI();
   delay(15);
 }

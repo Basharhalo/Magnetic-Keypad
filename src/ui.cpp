@@ -3,16 +3,24 @@
 #include <SPI.h>
 #include <TFT_eSPI.h>
 #include "bg1.h"
-// #include "bg2.h"
+#include "bg2.h"
+#include "bg3.h"
+#include "bg4.h"
+#include "bg5.h"
+#include "bg6.h"
+#include "bg7.h"
+#include "bg8.h"
+
 
 TFT_eSPI tft = TFT_eSPI();
 
-// Add all your background arrays here
-const uint16_t* backgrounds[] = { bg1 };
+
+const uint16_t* backgrounds[] = { bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8 };
 const int totalBackgrounds = sizeof(backgrounds) / sizeof(backgrounds[0]);
 int currentBg = 0;
 
-uint16_t calData[5] = { 300, 3500, 300, 3500, 7 };
+uint16_t calData[5] = { 300, 3500, 300, 3500, 4 };
+
 
 int lastSensorValue = -1;
 int lastKpsValue = -1;
@@ -89,7 +97,7 @@ void initUI() {
 void updateUI() {
   uint16_t x = 0, y = 0;
 
-  // 1. Handle Touchscreen Inputs
+  // Handle Touchscreen Inputs
   if (tft.getTouch(&x, &y)) {
     // Rapid Trigger Toggle
     if (x >= 85 && x <= 155 && y >= 65 && y <= 112 && (millis() - lastTouchTime > 300)) {
@@ -98,7 +106,7 @@ void updateUI() {
       updateRapidTriggerIndicator();
       Serial.printf("Rapid Trigger: %s\n", sharedRapidTrigger ? "ON" : "OFF");
     }
-    // Actuation Point Bar (Tap & Drag)
+    // Actuation Point Bar 
     else if (x >= 6 && x <= 235 && y >= 210 && y <= 242) {
       int mappedTenths = map(x, 6, 235, 1, 40);
       float newPoint = constrain(mappedTenths, 1, 40) / 10.0;
@@ -117,7 +125,7 @@ void updateUI() {
     }
   }
 
-  // 2. Read sharedHallAdc from Core 0 and update green sensor bar
+  // Read sharedHallAdc from Core 0 and update green sensor bar
   int currentAdc = sharedHallAdc;
   if (abs(currentAdc - lastSensorValue) > 15) {
     lastSensorValue = currentAdc;
@@ -128,7 +136,7 @@ void updateUI() {
     tft.fillRect(109 + barWidth, 24, 125 - barWidth, 19, 0x0000);
   }
 
-  // 3. Update KPS Display if changed by Core 0
+  // Update KPS Display if changed by Core 0
   int currentKps = sharedKps;
   if (currentKps != lastKpsValue) {
     lastKpsValue = currentKps;
