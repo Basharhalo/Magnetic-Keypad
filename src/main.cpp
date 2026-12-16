@@ -4,15 +4,15 @@
 #include "ui.h"
 
 // Define the actual memory for the shared variables declared in shared.h
-volatile int sharedHallAdc = 0;
-volatile float sharedActuationMm = 1.5;
-volatile bool sharedRapidTrigger = true;
-volatile int sharedKps = 0;
+std::atomic<int> sharedHallAdc{0};
+std::atomic<float> sharedActuationMm{1.5f};
+std::atomic<bool> sharedRapidTrigger{true};
+std::atomic<int> sharedKps{0};
 
 void setup() {
   Serial.begin(115200);
 
-  // nitialize Screen & UI on Core 1
+  // initialize Screen & UI on Core 1
   initUI();
 
   // Launch Keypad on Core 0
