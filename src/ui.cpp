@@ -35,7 +35,7 @@ void updateActuationUI() {
   tft.setTextSize(1);
   tft.setTextColor(0xFFFF, 0x0000);
   char buf[32];
-  snprintf(buf, sizeof(buf), " Actuation Point: %.1fmm ", sharedActuationMm);
+  snprintf(buf, sizeof(buf), " Actuation Point: %.1fmm ", sharedActuationMm.load());
   tft.drawString(buf, 52, 203, 1);
 
   int fillW = map((int)(sharedActuationMm * 10), 1, 40, 2, 225);
@@ -48,7 +48,7 @@ void updateKpsUI() {
   tft.setTextSize(3);
   tft.setTextColor(0x055E, 0x0000);
   char buf[12];
-  snprintf(buf, sizeof(buf), " %d ", sharedKps);
+  snprintf(buf, sizeof(buf), " %d ", sharedKps.load());
   tft.drawCentreString(buf, 120, 153, 1);
 }
 
@@ -113,7 +113,7 @@ void updateUI() {
       if (abs(newPoint - sharedActuationMm) >= 0.1) {
         sharedActuationMm = newPoint;
         updateActuationUI();
-        Serial.printf("Actuation Point: %.1f mm\n", sharedActuationMm);
+        Serial.printf("Actuation Point: %.1f mm\n", sharedActuationMm.load());
       }
     }
     // Background Switcher
