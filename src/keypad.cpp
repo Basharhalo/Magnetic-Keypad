@@ -1,24 +1,26 @@
 #include "keypad.h"
 #include "shared.h"
 
-
-void handleRapidTriggerAndActuation(int adcValue) {
+void handleRapidTriggerAndActuation(int adcValue)
+{
   // TODO: Compare adcValue against sharedActuationMm & sharedRapidTrigger
   // TODO: Send USB HID Keyboard.press() / Keyboard.release() here
 }
 
-int updateKpsCounter(bool keyJustPressed) {
+int updateKpsCounter(bool keyJustPressed)
+{
   // TODO: Track timestamps of keypresses over the last 1000ms
-  return sharedKps; 
+  return sharedKps;
 }
 
-
-void keypadTask(void *pvParameters) {
+void keypadTask(void *pvParameters)
+{
   pinMode(HALL_PIN, INPUT_PULLUP);
   analogReadResolution(12);
   analogSetPinAttenuation(HALL_PIN, ADC_11db);
 
-  for (;;) {
+  for (;;)
+  {
     // Read Hall sensor
     int adc = analogRead(HALL_PIN);
     sharedHallAdc = adc;
@@ -31,14 +33,14 @@ void keypadTask(void *pvParameters) {
   }
 }
 
-void startKeypadCore0() {
+void startKeypadCore0()
+{
   xTaskCreatePinnedToCore(
-    keypadTask,   
-    "KeypadTask", 
-    4096,         
-    NULL,         
-    2,            
-    NULL,         
-    0             
-  );
+      keypadTask,
+      "KeypadTask",
+      4096,
+      NULL,
+      2,
+      NULL,
+      0);
 }

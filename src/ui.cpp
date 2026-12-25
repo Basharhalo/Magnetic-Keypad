@@ -12,40 +12,40 @@
 #include "bg7.h"
 #include "bg8.h"
 
-
 TFT_eSPI tft = TFT_eSPI();
 
-
-const uint16_t* backgrounds[] = { bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8 };
+const uint16_t *backgrounds[] = {bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8};
 const int totalBackgrounds = sizeof(backgrounds) / sizeof(backgrounds[0]);
 int currentBg = 0;
 
-uint16_t calData[5] = { 300, 3500, 300, 3500, 4 };
-
+uint16_t calData[5] = {300, 3500, 300, 3500, 4};
 
 int lastSensorValue = -1;
 int lastKpsValue = -1;
 unsigned long lastTouchTime = 0;
 
-void updateRapidTriggerIndicator() {
+void updateRapidTriggerIndicator()
+{
   uint16_t btnColor = sharedRapidTrigger ? 0xC780 : 0x4208;
   tft.fillEllipse(120, 89, 20, 18, btnColor);
 }
 
-void updateActuationUI() {
+void updateActuationUI()
+{
   tft.setTextSize(1);
   tft.setTextColor(0xFFFF, 0x0000);
   char buf[32];
   snprintf(buf, sizeof(buf), " Actuation Point: %.1fmm ", sharedActuationMm.load());
   tft.drawString(buf, 52, 203, 1);
 
-  int fillW = map((int)(sharedActuationMm * 10), 1, 40, 2, 225);
-  fillW = constrain(fillW, 2, 225);
-  tft.fillRect(8, 221, fillW, 10, 0xF206);
-  tft.fillRect(8 + fillW, 221, 225 - fillW, 10, 0x0000);
+  int fillW = map((int)(sharedActuationMm * 10), 1, 35, 2, 196);
+  fillW = constrain(fillW, 2, 196);
+  tft.fillRect(22, 221, fillW, 10, 0xF206);
+  tft.fillRect(22 + fillW, 221, 196 - fillW, 10, 0x0000);
 }
 
-void updateKpsUI() {
+void updateKpsUI()
+{
   tft.setTextSize(3);
   tft.setTextColor(0x055E, 0x0000);
   char buf[12];
@@ -53,7 +53,8 @@ void updateKpsUI() {
   tft.drawCentreString(buf, 120, 153, 1);
 }
 
-void drawScreen_1() {
+void drawScreen_1()
+{
   tft.pushImage(0, 0, 240, 320, backgrounds[currentBg]);
 
   // Sensor Monitor Title & Bar Outline
@@ -71,11 +72,10 @@ void drawScreen_1() {
   tft.setTextColor(0x055E);
   tft.setTextSize(4);
   tft.drawString("KPS", 86, 116, 1);
-  tft.drawRect(60, 143, 120, 42, 0x055E);
   updateKpsUI();
 
   // Actuation Point Bar Outline & Initial Value
-  tft.drawRect(6, 219, 229, 14, 0x4208);
+  tft.drawRect(20, 219, 200, 14, 0x4208);
   updateActuationUI();
 
   // Background Switcher Label & Button
@@ -87,7 +87,8 @@ void drawScreen_1() {
   lastSensorValue = -1;
 }
 
-void initUI() {
+void initUI()
+{
   tft.init();
   tft.setRotation(0);
   tft.setTouch(calData);
@@ -95,30 +96,36 @@ void initUI() {
   drawScreen_1();
 }
 
-void updateUI() {
+void updateUI()
+{
   uint16_t x = 0, y = 0;
 
   // Handle Touchscreen Inputs
-  if (tft.getTouch(&x, &y)) {
+  if (tft.getTouch(&x, &y))
+  {
     // Rapid Trigger Toggle
-    if (x >= 85 && x <= 155 && y >= 65 && y <= 112 && (millis() - lastTouchTime > 300)) {
+    if (x >= 85 && x <= 155 && y >= 65 && y <= 112 && (millis() - lastTouchTime > 300))
+    {
       lastTouchTime = millis();
       sharedRapidTrigger = !sharedRapidTrigger;
       updateRapidTriggerIndicator();
       Serial.printf("Rapid Trigger: %s\n", sharedRapidTrigger ? "ON" : "OFF");
     }
-    // Actuation Point Bar 
-    else if (x >= 6 && x <= 235 && y >= 210 && y <= 242) {
-      int mappedTenths = map(x, 6, 235, 1, 40);
-      float newPoint = constrain(mappedTenths, 1, 40) / 10.0;
-      if (abs(newPoint - sharedActuationMm) >= 0.1) {
+    // Actuation Point Bar
+    else if (x >= 6 && x <= 235 && y >= 210 && y <= 242)
+    {
+      int mappedTenths = map(x, 6, 235, 1, 35);
+      float newPoint = constrain(mappedTenths, 1, 35) / 10.0;
+      if (abs(newPoint - sharedActuationMm) >= 0.1)
+      {
         sharedActuationMm = newPoint;
         updateActuationUI();
         Serial.printf("Actuation Point: %.1f mm\n", sharedActuationMm.load());
       }
     }
     // Background Switcher
-    else if (x >= 85 && x <= 155 && y >= 275 && y <= 315 && (millis() - lastTouchTime > 300)) {
+    else if (x >= 85 && x <= 155 && y >= 275 && y <= 315 && (millis() - lastTouchTime > 300))
+    {
       lastTouchTime = millis();
       currentBg = (currentBg + 1) % totalBackgrounds;
       drawScreen_1();
@@ -128,7 +135,8 @@ void updateUI() {
 
   // Read sharedHallAdc from Core 0 and update green sensor bar
   int currentAdc = sharedHallAdc;
-  if (abs(currentAdc - lastSensorValue) > 15) {
+  if (abs(currentAdc - lastSensorValue) > 15)
+  {
     lastSensorValue = currentAdc;
     int barWidth = map(currentAdc, 0, 4095, 0, 125);
     barWidth = constrain(barWidth, 0, 125);
@@ -139,7 +147,8 @@ void updateUI() {
 
   // Update KPS Display if changed by Core 0
   int currentKps = sharedKps;
-  if (currentKps != lastKpsValue) {
+  if (currentKps != lastKpsValue)
+  {
     lastKpsValue = currentKps;
     updateKpsUI();
   }
