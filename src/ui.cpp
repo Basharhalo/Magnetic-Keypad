@@ -32,18 +32,20 @@ void updateRapidTriggerIndicator()
 
 void updateActuationUI()
 {
-  tft.setTextSize(1);
-  tft.setTextColor(0xFFFF, 0x0000);
-  char buf[32];
-  snprintf(buf, sizeof(buf), " Actuation Point: %.1fmm ", sharedActuationMm.load());
-  tft.drawString(buf, 52, 203, 1);
+  if (sharedRapidTrigger)
+  {
+    tft.setTextSize(1);
+    tft.setTextColor(0xFFFF, 0x0000);
+    char buf[32];
+    snprintf(buf, sizeof(buf), " Actuation Point: %.1fmm ", sharedActuationMm.load());
+    tft.drawString(buf, 52, 203, 1);
 
-  int fillW = map((int)(sharedActuationMm * 10), 1, 35, 2, 196);
-  fillW = constrain(fillW, 2, 196);
-  tft.fillRect(22, 221, fillW, 10, 0xF206);
-  tft.fillRect(22 + fillW, 221, 196 - fillW, 10, 0x0000);
+    int fillW = map((int)(sharedActuationMm.load() * 10.0f + 0.5f), 1, 35, 2, 196);
+    fillW = constrain(fillW, 2, 196);
+    tft.fillRect(22, 221, fillW, 10, 0xF206);
+    tft.fillRect(22 + fillW, 221, 196 - fillW, 10, 0x0000);
+  }
 }
-
 void updateKpsUI()
 {
   tft.setTextSize(3);
@@ -75,8 +77,11 @@ void drawScreen_1()
   updateKpsUI();
 
   // Actuation Point Bar Outline & Initial Value
-  tft.drawRect(20, 219, 200, 14, 0x4208);
-  updateActuationUI();
+  if (sharedRapidTrigger)
+  {
+    tft.drawRect(20, 219, 200, 14, 0x4208);
+    updateActuationUI();
+  }
 
   // Background Switcher Label & Button
   tft.setTextSize(1);
@@ -109,18 +114,22 @@ void updateUI()
       lastTouchTime = millis();
       sharedRapidTrigger = !sharedRapidTrigger;
       updateRapidTriggerIndicator();
+      drawScreen_1();
       Serial.printf("Rapid Trigger: %s\n", sharedRapidTrigger ? "ON" : "OFF");
     }
     // Actuation Point Bar
-    else if (x >= 6 && x <= 235 && y >= 210 && y <= 242)
+    else if (x >= 20 && x <= 220 && y >= 210 && y <= 242)
     {
-      int mappedTenths = map(x, 6, 235, 1, 35);
-      float newPoint = constrain(mappedTenths, 1, 35) / 10.0;
-      if (abs(newPoint - sharedActuationMm) >= 0.1)
+      if (sharedRapidTrigger)
       {
-        sharedActuationMm = newPoint;
-        updateActuationUI();
-        Serial.printf("Actuation Point: %.1f mm\n", sharedActuationMm.load());
+        int mappedTenths = map(x, 20, 220, 1, 35);
+        float newPoint = constrain(mappedTenths, 1, 35) / 10.0;
+        if (abs(newPoint - sharedActuationMm) >= 0.1)
+        {
+          sharedActuationMm = newPoint;
+          updateActuationUI();
+          Serial.printf("Actuation Point: %.1f mm\n", sharedActuationMm.load());
+        }
       }
     }
     // Background Switcher
